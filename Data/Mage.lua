@@ -464,6 +464,7 @@ lib:RegisterSpells({
         auraTarget = AT.SELF,
         specs = {S.ARCANE, S.FIRE, S.FROST},
         buffGroup = "MAGE_ARMOR",
+        supersededBy = 7302,  -- Ice Armor (Lv 30) is the upgrade; Frost Armor stays in the spellbook
     },
     {
         spellID = 1008,  -- Amplify Magic (increase healing/magic damage taken)

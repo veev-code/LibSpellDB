@@ -1,5 +1,18 @@
 # LibSpellDB Changelog
 
+## [1.0.104] - 2026-12-04
+
+Superseded spells within BuffGroups.
+
+### Added
+- **`supersededBy` spell field** — Marks an obsolete low-level spell that stays in the spellbook after its upgrade is learned. The value is the base spellID of the upgrade, which must be in the same `buffGroup`. Consumers that suggest a spell to cast from a group should skip a superseded spell once its upgrade is known.
+  - **Demon Skin** (`687`) → **Demon Armor** (`706`)
+  - **Frost Armor** (`168`) → **Ice Armor** (`7302`)
+- **`lib:GetSupersededBy(spellID)`** — Returns the superseding spell's base ID (or nil). Accepts a spellID or a spellData table.
+
+### Changed
+- **Validator rule 33** — `Tools/validate_spells.py` fails when `supersededBy` references itself or a spell outside the same `buffGroup`.
+
 ## [1.0.103] - 2026-07-12
 
 Live-verified TBC and Season of Discovery spell-data corrections.

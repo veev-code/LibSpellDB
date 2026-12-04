@@ -90,6 +90,7 @@ and index tables before its data files re-register (no stale entries).
     race = "Orc",                       -- Race restriction (racials only)
     dispelType = "Magic",               -- Dispel type of the spell's buff ("Magic", "Curse", etc.)
     buffGroup = "WARRIOR_SHOUTS",       -- BuffGroup this spell belongs to (see BuffGroup System below)
+    supersededBy = 706,                 -- Base spellID (same buffGroup) of the upgrade that makes this spell obsolete (Demon Skin -> Demon Armor)
     requiredItemIDs = {28441, 28442},   -- Item IDs; spell only relevant when one is equipped (weapon procs)
 
     -- Aura targeting (REQUIRED when duration > 0)
@@ -343,6 +344,7 @@ BALANCE, FERAL,                 -- Druid (RESTORATION shared)
 - `lib:GetProcs(class)` — Array of proc spell data for class
 - `lib:GetProcInfo(spellID)` — Proc metadata for a spell
 - `lib:GetReactiveWindow(spellID)` — Duration of usability window for reactive spells, or nil
+- `lib:GetSupersededBy(spellID)` — Base spellID of the upgrade that makes this spell obsolete within its BuffGroup, or nil
 - `lib:GetDodgeReactive(spellID)` — Duration of usability window after target dodges (e.g., Overpower), or nil
 - `lib:GetCooldownResetBy(spellID)` — Spell ID that can reset this spell's cooldown (e.g., Cold Snap for Ice Block), or nil
 

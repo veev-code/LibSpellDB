@@ -17,7 +17,7 @@
 
 -- MINOR must increase on every release, or LibStub cannot prefer the newer
 -- copy when both a standalone install and an embedded copy are present.
-local MAJOR, MINOR = "LibSpellDB-1.0", 103
+local MAJOR, MINOR = "LibSpellDB-1.0", 104
 local lib, oldMinor = LibStub:NewLibrary(MAJOR, MINOR)
 
 -- Hand-off marker for this distribution's secondary files (Core/Categories.lua,
@@ -1241,6 +1241,26 @@ function lib:GetProcInfo(spellID)
         return spellData.procInfo
     end
     return nil
+end
+
+--[[
+    Get the spell that supersedes this one within its BuffGroup.
+    A superseded spell is an obsolete low-level version that stays in the
+    spellbook after its upgrade is learned (Demon Skin -> Demon Armor,
+    Frost Armor -> Ice Armor). Consumers that suggest a spell to cast should
+    skip it once the superseding spell is known.
+    @param spellID number|table - Spell ID or spellData table
+    @return number|nil - Base spellID of the superseding spell
+]]
+function lib:GetSupersededBy(spellID)
+    local spellData
+    if type(spellID) == "table" then
+        spellData = spellID
+    else
+        spellData = self:GetSpellInfo(spellID)
+    end
+    if not spellData then return nil end
+    return spellData.supersededBy
 end
 
 --[[

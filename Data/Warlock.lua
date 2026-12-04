@@ -698,6 +698,7 @@ lib:RegisterSpells({
         ranks = {687, 696},
         specs = {S.AFFLICTION, S.DEMONOLOGY, S.DESTRUCTION},
         buffGroup = "WARLOCK_ARMOR",
+        supersededBy = 706,  -- Demon Armor (Lv 20) is the upgrade; Demon Skin stays in the spellbook
     },
     {
         spellID = 28176,  -- Fel Armor (TBC+)

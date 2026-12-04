@@ -55,6 +55,7 @@ Checks:
    30. (reserved)
    31. Every spell must resolve to a class (per-spell or RegisterSpells default)
    32. auraTarget consistency with tags (ENEMY↔BUFF/HAS_BUFF, SELF/ALLY/PET↔DEBUFF/HAS_DEBUFF/HAS_DOT)
+   33. supersededBy must reference a different spellID in the same buffGroup
 
 Usage:
     python validate_spells.py           # from Tools/ directory
@@ -328,6 +329,11 @@ def parse_spell_fields(block_text):
     m = re.search(r'buffGroup\s*=\s*"(\w+)"', block_text)
     if m:
         fields["buffGroup"] = m.group(1)
+
+    # supersededBy
+    m = re.search(r"supersededBy\s*=\s*(\d+)", block_text)
+    if m:
+        fields["supersededBy"] = int(m.group(1))
 
     # sharedCooldownGroup
     m = re.search(r'sharedCooldownGroup\s*=\s*"(\w+)"', block_text)
@@ -683,6 +689,30 @@ def check_duplicate_spell_ids(all_spell_ids):
     return errors
 
 
+def check_superseded_by(all_spells):
+    """Rule 33: supersededBy must name a different spell in the same buffGroup.
+    Consumers only consult it when choosing among a group's spells, so a
+    reference outside the group (or to itself) is silently ignored."""
+    groups_by_id = {}
+    for spell, _filename, _line in all_spells:
+        if spell.get("spellID") is not None:
+            groups_by_id.setdefault(spell["spellID"], set()).add(spell.get("buffGroup"))
+    errors = []
+    for spell, filename, line_num in all_spells:
+        target = spell.get("supersededBy")
+        if target is None:
+            continue
+        label = f"[{spell.get('spellID')}] {spell.get('name', 'unknown')} ({filename}:{line_num})"
+        group = spell.get("buffGroup")
+        if not group:
+            errors.append(f"SUPERSEDED_BY: {label} has supersededBy but no buffGroup")
+        elif target == spell.get("spellID"):
+            errors.append(f"SUPERSEDED_BY: {label} supersededBy references itself")
+        elif group not in groups_by_id.get(target, set()):
+            errors.append(f"SUPERSEDED_BY: {label} supersededBy={target} is not a spell in buffGroup '{group}'")
+    return errors
+
+
 def check_color_coverage(all_spell_ids):
     """Every registered spell should have a Data/SpellColors.lua entry. That
     table is generated from spell icons (Tools/generate_icon_colors.py); a spell
@@ -736,13 +766,15 @@ def main():
 
     all_errors = []
     all_spell_ids = []
+    all_spells = []
     files_checked = 0
     spells_checked = 0
 
     for filepath in lua_files:
         content = filepath.read_text(encoding="utf-8")
-        file_spell_count = sum(1 for _ in parse_spell_blocks(content, filepath))
-        spells_checked += file_spell_count
+        file_spells = list(parse_spell_blocks(content, filepath))
+        all_spells.extend((spell, filepath.name, line_num) for spell, line_num in file_spells)
+        spells_checked += len(file_spells)
         files_checked += 1
 
         errors, spell_ids = validate_file(filepath, valid_tags, buff_groups, shared_cd_groups)
@@ -751,6 +783,9 @@ def main():
 
     # Rule 18: Cross-file duplicate spellID check
     all_errors.extend(check_duplicate_spell_ids(all_spell_ids))
+
+    # Rule 33: supersededBy must reference a spell in the same buffGroup
+    all_errors.extend(check_superseded_by(all_spells))
 
     # Rule 19: Every spell must have a generated bar color (Data/SpellColors.lua)
     all_errors.extend(check_color_coverage(all_spell_ids))
