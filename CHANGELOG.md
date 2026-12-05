@@ -1,5 +1,12 @@
 # LibSpellDB Changelog
 
+## [1.0.105] - 2026-12-05
+
+Season of Discovery Fel Armor joins the warlock armor BuffGroup.
+
+### Changed
+- **`WARLOCK_ARMOR` BuffGroup** — Now `{687, 403619, 706, 28176}`. Season of Discovery **Fel Armor** (`403619`, skill book) carries `buffGroup = "WARLOCK_ARMOR"` and is ordered ahead of Demon Armor. It is unregistered (and so ignored) on non-SoD clients; consumers should skip group members that `GetSpellInfo` does not return.
+
 ## [1.0.104] - 2026-12-04
 
 Superseded spells within BuffGroups.

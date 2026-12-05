@@ -475,7 +475,7 @@ lib.BuffGroups = {
     },
     WARLOCK_ARMOR = {
         description = "Warlock armor",
-        spells = {687, 706, 28176},
+        spells = {687, 403619, 706, 28176},  -- 403619 = SoD Fel Armor (unknown/ignored outside SoD); ahead of Demon Armor as the default caster armor
         relationship = "exclusive",
     },
     WARLOCK_CURSES = {

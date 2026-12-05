@@ -984,5 +984,6 @@ lib:RegisterSpells({
         duration = 1800,
         auraTarget = AT.SELF,
         specs = {S.AFFLICTION, S.DEMONOLOGY, S.DESTRUCTION},
+        buffGroup = "WARLOCK_ARMOR",
     },
 }, "WARLOCK")
