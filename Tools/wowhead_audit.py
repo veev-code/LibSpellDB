@@ -309,6 +309,11 @@ def extract_cooldown(tooltip_html: str) -> float | None:
     return None
 
 
+def extract_required_level(tooltip_html: str) -> int | None:
+    match = re.search(r"Requires level (\d+)", tooltip_html or "")
+    return int(match.group(1)) if match else None
+
+
 def extract_duration(buff_html: str) -> float | None:
     match = re.search(
         r'<span class="q">([\d.]+)\s*(seconds?|minutes?|hours?)\s*remaining</span>',
@@ -383,9 +388,11 @@ class WagoClient:
         }
         self.names: dict[str, dict[int, str]] = {}
         self.cooldowns: dict[str, dict[int, float]] = {}
+        self.learned_levels: dict[str, dict[int, int]] = {}
         for branch, build in self.builds.items():
             self.names[branch] = self._load_names(build)
             self.cooldowns[branch] = self._load_cooldowns(build)
+            self.learned_levels[branch] = self._load_learned_levels(build)
 
     @staticmethod
     def _latest(builds: dict, product: str) -> str:
@@ -410,6 +417,23 @@ class WagoClient:
                 result[spell_id] = milliseconds / 1000
         return result
 
+    @staticmethod
+    def _load_learned_levels(build: str) -> dict[int, int]:
+        """Required level per player-learnable spell.
+
+        Rank lists also carry NPC-only copies (27555 Shred). Players never know
+        those, so their position is irrelevant; only learnable spells have a
+        SkillLineAbility row.
+        """
+        text = _request_text(WAGO_CSV_URL.format(table="SkillLineAbility", build=build))
+        learnable = {int(row["Spell"]) for row in csv.DictReader(io.StringIO(text))}
+        text = _request_text(WAGO_CSV_URL.format(table="SpellLevels", build=build))
+        return {
+            int(row["SpellID"]): int(row["SpellLevel"])
+            for row in csv.DictReader(io.StringIO(text))
+            if int(row["SpellID"]) in learnable and int(row["SpellLevel"])
+        }
+
 
 def normalize_name(name: str, *, rank: bool) -> str:
     normalized = re.sub(r"\s+", " ", name.strip()).casefold()
@@ -427,6 +451,59 @@ def name_matches(actual: str, reference: SpellReference) -> bool:
 
 def _context(reference: SpellReference) -> str:
     return f"{reference.filename}:{reference.line} ({reference.kind})"
+
+
+def rank_families(
+    references: list[SpellReference],
+    selected_ids: set[int] | None = None,
+) -> list[list[SpellReference]]:
+    """Group rank references by spell entry, in authored order.
+
+    With selected_ids, keep every family containing a selected ID, whole: a
+    rank's position only means something relative to its siblings.
+    """
+    families: dict[tuple[str, int, str], list[SpellReference]] = {}
+    for reference in references:
+        if reference.kind == "rank":
+            families.setdefault((reference.filename, reference.line, reference.branch), []).append(reference)
+    return [
+        family for family in families.values()
+        if not selected_ids or any(reference.spell_id in selected_ids for reference in family)
+    ]
+
+
+def audit_rank_order(
+    families: list[list[SpellReference]],
+    wowhead: WowheadClient,
+    wago: WagoClient,
+) -> list[Finding]:
+    """Require each family's learnable ranks to be authored low to high.
+
+    LibSpellDB's GetHighestKnownRank scans ranks backwards, so a low rank placed
+    after a higher one wins and consumers cast the wrong rank. Wago has a level
+    for every learnable rank; Wowhead is only consulted to confirm a misorder.
+    """
+    findings: list[Finding] = []
+    for family in families:
+        branch = family[0].branch
+        learned = wago.learned_levels[branch]
+        ranks = [(reference, learned[reference.spell_id]) for reference in family if reference.spell_id in learned]
+        for (lower, wago_low), (higher, wago_high) in zip(ranks, ranks[1:]):
+            if wago_low <= wago_high:
+                continue
+            wh_low, wh_high = (
+                extract_required_level(wowhead.fetch(branch, reference.spell_id).get("tooltip", ""))
+                for reference in (lower, higher)
+            )
+            confirmed = wh_low is not None and wh_high is not None and wh_low > wh_high
+            findings.append(Finding(
+                "error" if confirmed else "warning",
+                "confirmed_rank_order" if confirmed else "source_rank_order_conflict",
+                higher.spell_id, branch,
+                f"Listed after {lower.spell_id} but requires a lower level"
+                + ("" if confirmed else " according to Wago only"),
+                [_context(higher)], f"level {wh_low} then {wh_high}", f"level {wago_low} then {wago_high}"))
+    return findings
 
 
 def audit(
@@ -523,6 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     parsed = parse_all_files()
     references = _flatten(parsed)
     selected_ids = _parse_ids(args.ids)
+    families = rank_families(references, selected_ids)
     if selected_ids:
         references = [reference for reference in references if reference.spell_id in selected_ids]
     if not references:
@@ -533,7 +611,7 @@ def main(argv: list[str] | None = None) -> int:
     wago = WagoClient(args.tbc_build, args.classic_build)
     print(f"Wago builds: TBC={wago.builds['tbc']} Classic={wago.builds['classic']}")
     wowhead = WowheadClient(None if args.no_cache else args.cache, args.max_cache_age_hours, args.delay)
-    findings = audit(references, wowhead, wago)
+    findings = audit(references, wowhead, wago) + audit_rank_order(families, wowhead, wago)
 
     for finding in findings:
         print(f"[{finding.severity.upper()}] {finding.code} {finding.branch}:{finding.spell_id} - {finding.message}")

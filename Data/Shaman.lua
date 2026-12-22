@@ -386,7 +386,7 @@ lib:RegisterSpells({
         duration = 12,
         auraTarget = AT.ENEMY,
         priority = 4,
-        ranks = {8050, 8052, 8053, 10447, 10448, 25457, 29228},
+        ranks = {8050, 8052, 8053, 10447, 10448, 29228, 25457},
         specs = {S.ELEMENTAL, S.ENHANCEMENT},
     },
 

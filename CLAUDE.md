@@ -84,7 +84,7 @@ and index tables before its data files re-register (no stale entries).
     formType = "BEAR",                  -- Shapeshift form type (BEAR, CAT, AQUATIC, TRAVEL, MOONKIN)
     priority = 1,                       -- Sort priority within rows
     talent = true,                      -- Requires talent point
-    ranks = {100, 101, 102},            -- All rank spell IDs (low to high)
+    ranks = {100, 101, 102},            -- All rank spell IDs (low to high by RANK; IDs may not ascend)
     variants = {28270, 28271, 28272},   -- Same-spell flavor variants (Polymorph Pig/Turtle): mapped for cast/rank resolution but excluded from GetHighestKnownRank
     specs = {S.ARMS, S.FURY},           -- Spec restrictions (nil = all specs)
     race = "Orc",                       -- Race restriction (racials only)
@@ -427,7 +427,7 @@ Spells reference their group via the `buffGroup` field in spell data.
 - LibStub for library versioning (`"LibSpellDB-1.0"`, version `1`)
 - All data files use shorthand: `local C = lib.Categories`, `local S = lib.Specs`, `local AT = lib.AuraTarget`
 - Spells require `spellID`, `tags`; `class` is set by `defaultClass` in `RegisterSpells`
-- Rank arrays ordered low to high
+- Rank arrays ordered low to high by actual rank/required level, never sorted by spell ID (Create Healthstone is `6201, 6202, 5699, ...`). `GetHighestKnownRank` depends on this order; `Tools/wowhead_audit.py` verifies it
 - `class = "SHARED"` for racials, trinkets, cross-class abilities
 - Invalid spells (wrong game version) silently skipped, logged in debug mode
 - Tags are uppercase snake_case strings

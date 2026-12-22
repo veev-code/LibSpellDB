@@ -266,7 +266,7 @@ lib:RegisterSpells({
         cooldown = 0,
         duration = 15,
         priority = 4,
-        ranks = {139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25221, 25222, 25315},
+        ranks = {139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315, 25221, 25222},
         auraTarget = AT.ALLY,  -- Can target other players
         specs = {S.HOLY, S.DISCIPLINE},
     },
@@ -277,7 +277,7 @@ lib:RegisterSpells({
         tags = {C.HEAL, C.FILLER, C.HEAL_SINGLE, C.PVE},
         cooldown = 0,
         priority = 5,
-        ranks = {2060, 10963, 10964, 10965, 25210, 25213, 25314},
+        ranks = {2060, 10963, 10964, 10965, 25314, 25210, 25213},
         auraTarget = AT.ALLY,  -- Can target other players
         specs = {S.DISCIPLINE, S.HOLY},
     },
@@ -310,7 +310,7 @@ lib:RegisterSpells({
         tags = {C.HEAL, C.AOE, C.HEAL_AOE, C.FILLER, C.PVE},
         cooldown = 0,
         priority = 8,
-        ranks = {596, 996, 10960, 10961, 25308, 25316},
+        ranks = {596, 996, 10960, 10961, 25316, 25308},
         auraTarget = AT.ALLY,  -- Heals group
         specs = {S.DISCIPLINE, S.HOLY},
     },
@@ -454,7 +454,7 @@ lib:RegisterSpells({
         description = "Consumes the enemy in Holy flames that cause 84 to 104 Holy damage and an additional 30 Holy damage over 10 sec.",
         tags = {C.DPS, C.MINOR, C.PVE},  -- Not ROTATIONAL - no Smite DPS spec in TBC
         cooldown = 10,
-        ranks = {14914, 15261, 15262, 15263, 15264, 15265, 15266, 15267, 25384},
+        ranks = {14914, 15262, 15263, 15264, 15265, 15266, 15267, 15261, 25384},
         specs = {},  -- Niche for all specs in TBC; available for manual enable
     },
     {
@@ -490,7 +490,7 @@ lib:RegisterSpells({
         duration = 1800,
         dispelType = "Magic",
         talent = true,
-        ranks = {14752, 14818, 14819, 25312, 27841},
+        ranks = {14752, 14818, 14819, 27841, 25312},
         auraTarget = AT.ALLY,
         specs = {S.DISCIPLINE},
         buffGroup = "PRIEST_SPIRIT",
@@ -614,7 +614,7 @@ lib:RegisterSpells({
         duration = 600,
         charges = 20,
         dispelType = "Magic",
-        ranks = {588, 602, 1006, 7128, 10951, 10952, 25431},
+        ranks = {588, 7128, 602, 1006, 10951, 10952, 25431},
         auraTarget = AT.SELF,
         specs = {S.DISCIPLINE, S.HOLY, S.SHADOW},
     },

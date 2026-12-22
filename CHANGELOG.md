@@ -1,5 +1,25 @@
 # LibSpellDB Changelog
 
+## [1.0.106] - 2026-12-21
+
+Rank order corrections: `GetHighestKnownRank` returned a rank below the highest one known.
+
+### Fixed
+- **Rank order in 19 spells** — `ranks` arrays were sorted by spell ID, but IDs do not always increase with rank. `GetHighestKnownRank` scans the array from the end, so it could return a lower rank than the player knows. These arrays now run low to high by actual rank:
+  - **Druid**: Mark of the Wild, Swipe, Ferocious Bite
+  - **Paladin**: Devotion Aura, Consecration, Hammer of Wrath, Seal of the Crusader
+  - **Priest**: Inner Fire, Divine Spirit, Renew, Greater Heal, Prayer of Healing, Holy Fire
+  - **Rogue**: Sap, Eviscerate
+  - **Shaman**: Flame Shock
+  - **Warlock**: Create Healthstone
+  - **Warrior**: Battle Shout, Revenge
+- **Elemental Devastation** — The proc's `ranks` array is also in rank order now. No lookup result changes.
+
+### Changed
+- **Validator rule 12** — `Tools/validate_spells.py` no longer requires `ranks` to be sorted by spell ID, which had forced the wrong order. It now rejects duplicate ranks.
+- **Live audit checks rank order** — `Tools/wowhead_audit.py` reports any player-learnable rank listed after a rank with a higher required level, confirmed against both Wago and Wowhead.
+- **`Tools/audit_existing.py`** — Suggested `ranks` lists are now in rank order instead of spell ID order.
+
 ## [1.0.105] - 2026-12-05
 
 Season of Discovery Fel Armor joins the warlock armor BuffGroup.

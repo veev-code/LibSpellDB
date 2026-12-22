@@ -562,7 +562,7 @@ lib:RegisterSpells({
             19005, 19007, 19009, 19011, 19013, 22105,
         },
         itemCooldown = 120,
-        ranks = {5699, 6201, 6202, 11729, 11730, 27230},
+        ranks = {6201, 6202, 5699, 11729, 11730, 27230},
         specs = {S.AFFLICTION, S.DEMONOLOGY, S.DESTRUCTION},
         reagentItemID = 6265,  -- Soul Shard
     },

@@ -471,7 +471,7 @@ lib:RegisterSpells({
         tags = {C.DPS, C.ROTATIONAL, C.FINISHER, C.PVE_PVP, C.CAT_FORM},
         cooldown = 0,
         priority = 4,
-        ranks = {22568, 22827, 22828, 22829, 24248, 31018},
+        ranks = {22568, 22827, 22828, 22829, 31018, 24248},
         specs = {S.FERAL},
     },
 
@@ -513,7 +513,7 @@ lib:RegisterSpells({
         tags = {C.TANK, C.ROTATIONAL, C.AOE, C.PVE_PVP, C.BEAR_FORM},
         cooldown = 0,
         priority = 3,
-        ranks = {769, 779, 780, 9754, 9908, 26997},
+        ranks = {779, 780, 769, 9754, 9908, 26997},
         specs = {S.FERAL},
     },
     {
@@ -625,7 +625,7 @@ lib:RegisterSpells({
         cooldown = 0,
         duration = 1800,
         dispelType = "Magic",
-        ranks = {1126, 5232, 5234, 6756, 8907, 9884, 9885, 26990},
+        ranks = {1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990},
         auraTarget = AT.ALLY,
         specs = {S.BALANCE, S.FERAL, S.RESTORATION},
         buffGroup = "DRUID_MOTW",

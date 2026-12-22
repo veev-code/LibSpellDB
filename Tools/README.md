@@ -11,7 +11,8 @@ two current external sources:
 A spell ID or cooldown is reported as a confirmed error only when both sources
 agree. Source disagreements remain warnings and must not be applied automatically.
 The audit covers top-level spells, ranks, variants, triggered auras, applied buffs,
-cooldown reset references, rank-duration keys, and version overrides.
+cooldown reset references, rank-duration keys, and version overrides. It also
+verifies that each `ranks` list runs low to high by required level.
 
 ```bash
 # Fast targeted verification while editing

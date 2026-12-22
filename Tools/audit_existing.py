@@ -320,7 +320,11 @@ def main():
                     class_missing_ranks.append({
                         'base_id': base_id,
                         'base_name': base_name,
-                        'current_ranks': sorted(current_ranks),
+                        # Rank order, not ID order: GetHighestKnownRank depends on it
+                        'all_ranks': sorted(
+                            current_ranks | missing_ranks,
+                            key=lambda rid: (parse_rank_number(spell_data.get(rid, {}).get('rank')) or 0, rid),
+                        ),
                         'missing': [(r['id'], r['rank']) for r in all_ranks if r['id'] in missing_ranks],
                     })
             
@@ -375,7 +379,7 @@ def main():
             print(f"\n-- {class_name}")
             for issue in class_issues:
                 missing_ids = [str(m[0]) for m in issue['missing']]
-                print(f"-- {issue['base_name']}: ranks = {{{', '.join(map(str, issue['current_ranks'] + [int(m[0]) for m in issue['missing']]))}}}")
+                print(f"-- {issue['base_name']}: ranks = {{{', '.join(map(str, issue['all_ranks']))}}}")
     
     print("\n" + "=" * 80)
     print("SUMMARY - TRIGGER MAPPINGS TO ADD")
@@ -412,8 +416,7 @@ def main():
                 if class_ranks:
                     f.write("-- Missing Ranks:\n")
                     for issue in class_ranks:
-                        all_ids = sorted(set(issue['current_ranks'] + [m[0] for m in issue['missing']]))
-                        f.write(f"-- {issue['base_name']} ({issue['base_id']}): ranks = {{{', '.join(map(str, all_ids))}}}\n")
+                        f.write(f"-- {issue['base_name']} ({issue['base_id']}): ranks = {{{', '.join(map(str, issue['all_ranks']))}}}\n")
                 
                 if class_triggers:
                     f.write("-- Missing Triggers:\n")

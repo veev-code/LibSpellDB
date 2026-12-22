@@ -27,9 +27,10 @@ class FakeWowhead:
 
 
 class FakeWago:
-    def __init__(self, names, cooldowns=None):
+    def __init__(self, names, cooldowns=None, learned_levels=None):
         self.names = names
         self.cooldowns = cooldowns or {"tbc": {}, "classic": {}}
+        self.learned_levels = learned_levels or {"tbc": {}, "classic": {}}
 
 
 class NamePolicyTests(unittest.TestCase):
@@ -88,6 +89,45 @@ class ConsensusTests(unittest.TestCase):
         self.assertEqual([item.code for item in findings], ["confirmed_cooldown_mismatch"])
 
 
+class RankOrderTests(unittest.TestCase):
+    WOWHEAD = {5699: 34, 6201: 10, 6202: 22}
+
+    def _codes(self, ranks, wowhead=None, wago=None):
+        wowhead = wowhead or self.WOWHEAD
+        references = [
+            audit.SpellReference(spell_id, "tbc", "rank", "Warlock.lua", 1, "Create Healthstone")
+            for spell_id in ranks
+        ]
+        payloads = {
+            ("tbc", spell_id): {"tooltip": f"Requires level {level}"}
+            for spell_id, level in wowhead.items()
+        }
+        source = FakeWago({}, learned_levels={"tbc": wago or self.WOWHEAD, "classic": {}})
+        families = audit.rank_families(references)
+        return [(f.code, f.spell_id) for f in audit.audit_rank_order(families, FakeWowhead(payloads), source)]
+
+    def test_numeric_order_that_buries_a_higher_rank_is_an_error(self):
+        self.assertEqual(self._codes([5699, 6201, 6202]), [("confirmed_rank_order", 6201)])
+
+    def test_rank_order_with_non_monotonic_ids_passes(self):
+        self.assertEqual(self._codes([6201, 6202, 5699]), [])
+
+    def test_npc_copy_position_is_ignored(self):
+        self.assertEqual(self._codes([6201, 6202, 5699, 99], wowhead={**self.WOWHEAD, 99: 1}), [])
+
+    def test_single_source_disagreement_is_a_warning(self):
+        self.assertEqual(self._codes([6201, 6202, 5699], wago={6201: 10, 6202: 40, 5699: 34}),
+                         [("source_rank_order_conflict", 5699)])
+
+    def test_selecting_one_rank_keeps_its_whole_family(self):
+        references = [
+            audit.SpellReference(spell_id, "tbc", "rank", "Warlock.lua", line)
+            for line, spell_id in ((1, 5699), (1, 6201), (1, 6202), (2, 686), (2, 695))
+        ]
+        families = audit.rank_families(references, {6202})
+        self.assertEqual([[r.spell_id for r in family] for family in families], [[5699, 6201, 6202]])
+
+
 class RepositoryRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -97,7 +137,7 @@ class RepositoryRegressionTests(unittest.TestCase):
             for reference in references
         ]
 
-    def _ranks(self, filename, line_spell_id):
+    def _ordered_ranks(self, filename, line_spell_id):
         primaries = [
             reference for reference in self.references
             if reference.filename == filename
@@ -106,10 +146,40 @@ class RepositoryRegressionTests(unittest.TestCase):
         ]
         self.assertEqual(len(primaries), 1)
         line = primaries[0].line
-        return {
+        return [
             reference.spell_id for reference in self.references
             if reference.filename == filename and reference.line == line and reference.kind == "rank"
+        ]
+
+    def _ranks(self, filename, line_spell_id):
+        return set(self._ordered_ranks(filename, line_spell_id))
+
+    def test_ranks_whose_ids_are_not_monotonic_stay_in_rank_order(self):
+        expected = {
+            ("Druid.lua", 779): [779, 780, 769, 9754, 9908, 26997],
+            ("Druid.lua", 1126): [1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990],
+            ("Druid.lua", 22568): [22568, 22827, 22828, 22829, 31018, 24248],
+            ("Paladin.lua", 465): [465, 10290, 643, 10291, 1032, 10292, 10293, 27149],
+            ("Paladin.lua", 21082): [21082, 20162, 20305, 20306, 20307, 20308, 27158],
+            ("Paladin.lua", 24275): [24275, 24274, 24239, 27180, 32772],
+            ("Paladin.lua", 26573): [26573, 20116, 20922, 20923, 20924, 27173],
+            ("Priest.lua", 139): [139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929,
+                                  25315, 25221, 25222],
+            ("Priest.lua", 588): [588, 7128, 602, 1006, 10951, 10952, 25431],
+            ("Priest.lua", 596): [596, 996, 10960, 10961, 25316, 25308],
+            ("Priest.lua", 2060): [2060, 10963, 10964, 10965, 25314, 25210, 25213],
+            ("Priest.lua", 14752): [14752, 14818, 14819, 27841, 25312],
+            ("Priest.lua", 14914): [14914, 15262, 15263, 15264, 15265, 15266, 15267, 15261, 25384],
+            ("Rogue.lua", 2098): [2098, 6760, 6761, 6762, 8623, 8624, 11299, 11300, 31016, 26865],
+            ("Rogue.lua", 6770): [6770, 2070, 11297],
+            ("Shaman.lua", 8050): [8050, 8052, 8053, 10447, 10448, 29228, 25457],
+            ("Warlock.lua", 6201): [6201, 6202, 5699, 11729, 11730, 27230],
+            ("Warrior.lua", 6572): [6572, 6574, 7379, 11600, 11601, 25288, 25269, 30357],
+            ("Warrior.lua", 6673): [6673, 5242, 6192, 11549, 11550, 11551, 25289, 2048],
         }
+        for (filename, spell_id), ranks in expected.items():
+            with self.subTest(filename=filename, spell_id=spell_id):
+                self.assertEqual(self._ordered_ranks(filename, spell_id), ranks)
 
     def test_corrected_tbc_rank_families(self):
         self.assertEqual(self._ranks("Mage.lua", 2136),

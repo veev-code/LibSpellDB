@@ -465,7 +465,7 @@ lib:RegisterSpells({
         tags = {C.TANK, C.ROTATIONAL, C.REACTIVE, C.PVE},
         cooldown = 5,
         priority = 2,
-        ranks = {6572, 6574, 7379, 11600, 11601, 25269, 25288, 30357},
+        ranks = {6572, 6574, 7379, 11600, 11601, 25288, 25269, 30357},
         specs = {S.PROTECTION},
     },
     {
@@ -584,7 +584,7 @@ lib:RegisterSpells({
         cooldown = 0,
         duration = 120,
         dispelType = nil,  -- Physical buff, cannot be purged
-        ranks = {2048, 5242, 6192, 6673, 11549, 11550, 11551, 25289},
+        ranks = {6673, 5242, 6192, 11549, 11550, 11551, 25289, 2048},
         auraTarget = AT.NONE,  -- Affects party, no single target
         specs = {S.ARMS, S.FURY, S.PROTECTION},
         buffGroup = "WARRIOR_SHOUTS",

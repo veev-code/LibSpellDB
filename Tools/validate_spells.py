@@ -26,8 +26,9 @@ Checks:
    10. Element tags must have base TOTEM tag
    11. TOTEM spells with duration must have auraTarget=AT.NONE
 
-  Rank ordering:
-   12. ranks arrays must be sorted numerically ascending
+  Rank integrity:
+   12. ranks arrays must not contain duplicates (rank ORDER is verified by
+       wowhead_audit.py: spell IDs do not always increase with rank)
 
   triggersAuras integrity:
    13. Each triggersAuras entry must have spellID, type, and onTarget fields
@@ -521,15 +522,14 @@ def validate_spell(spell, line_num, filepath, valid_tags, buff_groups, shared_cd
     if has_totem and duration > 0 and aura_target and aura_target != "AT.NONE":
         errors.append(f"TOTEM: {label} is a totem but auraTarget={aura_target} (expected AT.NONE)")
 
-    # === Rank ordering ===
+    # === Rank integrity ===
 
-    # Rule 12: ranks must be sorted ascending
+    # Rule 12: ranks must not contain duplicates. Never require numeric order:
+    # ranks are authored low to high, and IDs can run backwards (Create
+    # Healthstone is 6201, 6202, 5699, ...). wowhead_audit.py checks the order.
     ranks = spell.get("ranks", [])
-    if len(ranks) >= 2:
-        for i in range(len(ranks) - 1):
-            if ranks[i] >= ranks[i + 1]:
-                errors.append(f"RANK ORDER: {label} ranks not sorted ascending: {ranks}")
-                break
+    if len(set(ranks)) != len(ranks):
+        errors.append(f"DUPLICATE_RANK: {label} ranks contains duplicates: {ranks}")
 
     # === triggersAuras integrity ===
 

@@ -52,7 +52,7 @@ lib:RegisterSpells({
         duration = 45,
         auraTarget = AT.ENEMY,
         singleTarget = true,
-        ranks = {2070, 6770, 11297},
+        ranks = {6770, 2070, 11297},
         specs = {S.ASSASSINATION, S.COMBAT, S.SUBTLETY},
     },
     {
@@ -301,7 +301,7 @@ lib:RegisterSpells({
         tags = {C.DPS, C.ROTATIONAL, C.FINISHER, C.PVE_PVP},
         cooldown = 0,
         priority = 5,
-        ranks = {2098, 6760, 6761, 6762, 8623, 8624, 11299, 11300, 26865, 31016},
+        ranks = {2098, 6760, 6761, 6762, 8623, 8624, 11299, 11300, 31016, 26865},
         specs = {S.COMBAT, S.ASSASSINATION, S.SUBTLETY},
     },
     {

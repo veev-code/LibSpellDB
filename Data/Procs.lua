@@ -602,7 +602,7 @@ lib:RegisterSpells({
     {
         spellID = 29178,  -- Elemental Devastation buff on player (Rank 3)
         name = "Elemental Devastation",
-        ranks = {29177, 29178, 30165},
+        ranks = {30165, 29177, 29178},
         tags = {C.PROC, C.DPS, C.MINOR},
         cooldown = 0,
         duration = 10,
